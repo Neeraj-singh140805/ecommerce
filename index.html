@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce Customer Analytics | Online Retail II</title>
+
+  <!-- Editorial Serif & Clean Sans-Serif Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- GSAP 3 Animation Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+    :root {
+      --bg-charcoal: #08090c;
+      --bg-navy: #0b1220;
+      --teal-light: #4db6ac;
+      --teal-muted: #2d8a82;
+      --text-primary: #f4f6f8;
+      --text-secondary: #a8b3c2;
+      --border-hairline: rgba(255, 255, 255, 0.14);
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-charcoal);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Main Cinematic Stage (Responsive 16:9 / Fullscreen) */
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0e1726 0%, #08090c 72%);
+    }
+
+    /* Individual Scene Layers */
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scene.active {
+      pointer-events: auto;
+    }
+
+    /* Parallax Wrapper for Background Visuals */
+    .bg-parallax {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      will-change: transform;
+    }
+
+    /* Cinematic Photography with Dark Moody Color Grading */
+    .bg-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: grayscale(72%) contrast(1.12) brightness(0.42) saturate(0.8);
+      transform: scale(1.02);
+      will-change: transform;
+    }
+
+    /* Stylized Atmospheric Fallbacks (Visible if image fails or loads slowly) */
+    .fallback-scene-1 {
+      background:
+        radial-gradient(ellipse at 25% 70%, rgba(45, 138, 130, 0.22), transparent 55%),
+        linear-gradient(135deg, #090d14 0%, #101928 50%, #07090c 100%);
+    }
+
+    .fallback-scene-2 {
+      background:
+        radial-gradient(ellipse at 75% 30%, rgba(77, 182, 172, 0.18), transparent 55%),
+        linear-gradient(160deg, #080a0f 0%, #0d1624 55%, #06080b 100%);
+    }
+
+    .fallback-scene-3 {
+      background:
+        radial-gradient(ellipse at 50% 60%, rgba(45, 138, 130, 0.2), transparent 60%),
+        linear-gradient(180deg, #090b10 0%, #0e1624 50%, #07080b 100%);
+    }
+
+    /* Navy/Teal Cinematic Color Wash Over Images */
+    .color-grade {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(8, 9, 12, 0.72) 0%, rgba(11, 18, 32, 0.35) 50%, rgba(8, 9, 12, 0.85) 100%),
+        radial-gradient(circle at 50% 50%, rgba(45, 138, 130, 0.08) 0%, rgba(8, 9, 12, 0.65) 100%);
+      pointer-events: none;
+    }
+
+    /* Atmospheric Overlays: Light Leak, Vignette, Film Grain */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 42%, rgba(4, 5, 8, 0.82) 100%);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .light-leak {
+      position: absolute;
+      width: 65vw;
+      height: 65vw;
+      top: -25vw;
+      left: -15vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(77, 182, 172, 0.11) 0%, rgba(45, 138, 130, 0.03) 40%, transparent 70%);
+      filter: blur(50px);
+      pointer-events: none;
+      z-index: 21;
+      animation: driftLight 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftLight {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+      100% { transform: translate(22vw, 14vh) scale(1.15); opacity: 0.45; }
+    }
+
+    .film-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 22;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Full-Screen Canvases */
+    .canvas-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    #ambientParticlesCanvas {
+      z-index: 15;
+      opacity: 0.55;
+    }
+
+    #dataCanvas {
+      z-index: 2;
+    }
+
+    #globeCanvas {
+      z-index: 2;
+    }
+
+    /* Typography & Scene Content Containers */
+    .content-box {
+      position: relative;
+      z-index: 10;
+      max-width: 1120px;
+      width: 100%;
+      padding: 0 6vw;
+      text-align: center;
+    }
+
+    .content-box.align-left {
+      text-align: left;
+    }
+
+    .eyebrow {
+      font-family: var(--font-sans);
+      font-size: clamp(0.68rem, 0.9vw, 0.84rem);
+      font-weight: 500;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--teal-light);
+      margin-bottom: 1.4rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: rgba(77, 182, 172, 0.55);
+      display: inline-block;
+    }
+
+    .eyebrow.no-after::after {
+      display: none;
+    }
+
+    .headline {
+      font-family: var(--font-serif);
+      font-weight: 300;
+      font-size: clamp(3rem, 7.2vw, 6.6rem);
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      text-shadow: 0 12px 42px rgba(0, 0, 0, 0.55);
+    }
+
+    .headline-reveal {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.8rem, 6.4vw, 6.1rem);
+      line-height: 1.02;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      text-shadow: 0 14px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .headline .line,
+    .headline-reveal .line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.06em;
+    }
+
+    .headline .line-inner,
+    .headline-reveal .line-inner {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    .accent-teal {
+      color: var(--teal-light);
+      font-style: italic;
+    }
+
+    .subtitle {
+      font-family: var(--font-sans);
+      font-weight: 300;
+      font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-top: 1.8rem;
+      line-height: 1.6;
+    }
+
+    .meta-strip {
+      margin-top: 2.2rem;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(244, 246, 248, 0.62);
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .meta-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--teal-light);
+      opacity: 0.8;
+    }
+
+    /* Final CTA Button */
+    .cta-wrap {
+      margin-top: 2.8rem;
+    }
+
+    .cta-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 1rem 2.25rem;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      background: rgba(11, 18, 32, 0.45);
+      border: 1px solid rgba(77, 182, 172, 0.65);
+      border-radius: 2px;
+      cursor: pointer;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 0 rgba(77, 182, 172, 0);
+    }
+
+    .cta-btn:hover {
+      background: rgba(77, 182, 172, 0.14);
+      border-color: var(--teal-light);
+      box-shadow: 0 0 32px rgba(77, 182, 172, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .cta-btn .arrow {
+      display: inline-block;
+      transition: transform 0.35s ease;
+    }
+
+    .cta-btn:hover .arrow {
+      transform: translate(3px, -3px);
+    }
+
+    /* Discreet Top-Right Export & Tableau Guide Trigger */
+    #guideToggle {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.75rem;
+      z-index: 40;
+      padding: 0.5rem 0.9rem;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(244, 246, 248, 0.78);
+      background: rgba(8, 9, 12, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      opacity: 0.22;
+      transition: opacity 0.35s ease, border-color 0.3s ease, background 0.3s ease;
+    }
+
+    #guideToggle:hover,
+    #guideToggle:focus-visible {
+      opacity: 1;
+      border-color: rgba(77, 182, 172, 0.6);
+      background: rgba(11, 18, 32, 0.78);
+      outline: none;
+    }
+
+    /* Minimal Unobtrusive Bottom Control Bar */
+    #controlBar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      padding: 1.25rem 2rem 1.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      background: linear-gradient(to top, rgba(8, 9, 12, 0.78) 0%, transparent 100%);
+      opacity: 0.28;
+      transition: opacity 0.45s ease;
+    }
+
+    #controlBar:hover,
+    #controlBar.show-controls {
+      opacity: 0.95;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 2px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal-muted), var(--teal-light));
+      box-shadow: 0 0 10px rgba(77, 182, 172, 0.6);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .controls-left,
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .ctrl-btn {
+      background: transparent;
+      border: none;
+      color: rgba(244, 246, 248, 0.78);
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.5rem;
+      border-radius: 3px;
+      transition: color 0.25s ease, background 0.25s ease;
+    }
+
+    .ctrl-btn:hover {
+      color: var(--teal-light);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .scene-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .scene-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.3s ease;
+    }
+
+    .scene-dot.active {
+      background: var(--teal-light);
+      border-color: var(--teal-light);
+      transform: scale(1.25);
+      box-shadow: 0 0 8px rgba(77, 182, 172, 0.7);
+    }
+
+    /* Glassmorphic Export & Tableau Guide Modal */
+    #guideModal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(4, 6, 10, 0.72);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    #guideModal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: rgba(11, 18, 32, 0.88);
+      border: 1px solid rgba(77, 182, 172, 0.28);
+      border-radius: 6px;
+      padding: 2.2rem 2.4rem;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      transform: translateY(16px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #guideModal.open .modal-card {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.9rem;
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      transition: all 0.25s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+      border-color: var(--teal-light);
+    }
+
+    .guide-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .guide-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .guide-section h3 {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--teal-light);
+      margin-bottom: 0.65rem;
+    }
+
+    .guide-section ol,
+    .guide-section p {
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: rgba(244, 246, 248, 0.82);
+    }
+
+    .guide-section ol {
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 0.1rem 0.4rem;
+      font-size: 0.72rem;
+      font-family: var(--font-sans);
+      color: var(--teal-light);
+      background: rgba(77, 182, 172, 0.1);
+      border: 1px solid rgba(77, 182, 172, 0.35);
+      border-radius: 3px;
+    }
+
+    /* Subtle Toast Message (Never using alert()) */
+    #toast {
+      position: fixed;
+      bottom: 5.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 50;
+      padding: 0.65rem 1.4rem;
+      background: rgba(11, 18, 32, 0.9);
+      border: 1px solid rgba(77, 182, 172, 0.45);
+      border-radius: 4px;
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      transition: all 0.35s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .controls-row {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .scene-label-text {
+        display: none;
+      }
+      .eyebrow::before,
+      .eyebrow::after {
+        width: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="stage" aria-label="E-Commerce Customer Analytics Cinematic Opening">
+    <!-- Atmospheric Global Overlays -->
+    <div class="vignette"></div>
+    <div class="light-leak"></div>
+    <div class="film-grain"></div>
+
+    <!-- Subtle Floating Ambient Particles Across All Scenes -->
+    <canvas id="ambientParticlesCanvas" class="canvas-layer"></canvas>
+
+    <!-- =========================================================
+         SCENE 1 — THE WORLD OF COMMERCE (0.0s – 3.5s)
+         ========================================================= -->
+    <section id="scene1" class="scene" aria-label="Scene 1: The World of Commerce">
+      <div class="bg-parallax fallback-scene-1">
+        <img
+          id="img1"
+          class="bg-image"
+          src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1920&q=85"
+          alt="Moody warehouse logistics aisles"
+          onerror="this.style.opacity='0'"
+        />
+        <div class="color-grade"></div>
+      </div>
+      <div class="content-box">
+        <div class="eyebrow" id="s1-eyebrow">Every Transaction Tells a Story</div>
+        <h1 class="headline">
+          <span class="line"><span class="line-inner" id="s1-line1">Commerce.</span></span>
+          <span class="line"><span class="line-inner accent-teal" id="s1-line2">Connected.</span></span>
+        </h1>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 2 — THE PRODUCTS (3.2s – 6.5s)
+         ========================================================= -->
+    <section id="scene2" class="scene" aria-label="Scene 2: The Products">
+      <div class="bg-parallax fallback-scene-2">
+        <img
+          id="img2"
+          class="bg-image"
+          src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1920&q=85"
+          alt="Curated retail shelves and merchandise"
+          onerror="this.style.opacity='0'"
+        />
+        <div class="color-grade"></div>
+      </div>
+      <div class="content-box">
+        <h2 class="headline">
+          <span class="line"><span class="line-inner" id="s2-line1">Thousands of <span class="accent-teal">products</span>.</span></span>
+          <span class="line"><span class="line-inner" id="s2-line2">Millions of <span class="accent-teal">decisions</span>.</span></span>
+        </h2>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 3 — THE CUSTOMERS (6.2s – 9.5s)
+         ========================================================= -->
+    <section id="scene3" class="scene" aria-label="Scene 3: The Customers">
+      <div class="bg-parallax fallback-scene-3">
+        <img
+          id="img3"
+          class="bg-image"
+          src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1920&q=85"
+          alt="Customers browsing modern retail environment"
+          onerror="this.style.opacity='0'"
+        />
+        <div class="color-grade"></div>
+      </div>
+      <div class="content-box align-left">
+        <h2 class="headline">
+          <span class="line"><span class="line-inner" id="s3-line1">Behind every purchase,</span></span>
+          <span class="line"><span class="line-inner" id="s3-line2">there is a <span class="accent-teal">customer</span>.</span></span>
+        </h2>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 4 — THE DATA (9.2s – 12.8s)
+         ========================================================= -->
+    <section id="scene4" class="scene" aria-label="Scene 4: The Data">
+      <canvas id="dataCanvas" class="canvas-layer"></canvas>
+      <div class="color-grade" style="opacity: 0.55;"></div>
+      <div class="content-box">
+        <h2 class="headline">
+          <span class="line"><span class="line-inner" id="s4-line1">Turning transactions</span></span>
+          <span class="line"><span class="line-inner accent-teal" id="s4-line2">into intelligence.</span></span>
+        </h2>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 5 — PROJECT REVEAL (12.5s – 16.5s)
+         ========================================================= -->
+    <section id="scene5" class="scene" aria-label="Scene 5: Project Reveal">
+      <canvas id="globeCanvas" class="canvas-layer"></canvas>
+      <div class="color-grade" style="opacity: 0.45;"></div>
+      <div class="content-box">
+        <div class="eyebrow" id="s5-eyebrow">Online Retail II &nbsp;|&nbsp; 2009–2011</div>
+        <h1 class="headline-reveal">
+          <span class="line"><span class="line-inner" id="s5-title1">E-COMMERCE</span></span>
+          <span class="line"><span class="line-inner" id="s5-title2">CUSTOMER ANALYTICS</span></span>
+        </h1>
+        <p class="subtitle" id="s5-subtitle">
+          Exploring Sales. Understanding Customers. Discovering Growth.
+        </p>
+        <div class="meta-strip" id="s5-meta">
+          <span class="meta-dot"></span>
+          <span>1M+ Transaction Records</span>
+          <span class="meta-dot"></span>
+        </div>
+        <div class="cta-wrap" id="s5-cta">
+          <button type="button" class="cta-btn" id="exploreBtn">
+            <span>Explore the Insights</span>
+            <span class="arrow">↗</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Discreet Top-Right Guide Trigger -->
+  <button id="guideToggle" type="button" aria-label="Open Export and Tableau Guide">
+    Export &amp; Tableau Guide
+  </button>
+
+  <!-- Minimal Unobtrusive Bottom Control Bar -->
+  <nav id="controlBar" aria-label="Playback Controls">
+    <div class="progress-track" id="progressTrack" title="Scrub timeline">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="controls-row">
+      <div class="controls-left">
+        <button type="button" class="ctrl-btn" id="playPauseBtn" title="Play / Pause (Space)">
+          <span id="playPauseIcon">❚❚</span>
+          <span id="playPauseText">Pause</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="replayBtn" title="Replay Sequence (R)">
+          <span>↺</span>
+          <span>Replay</span>
+        </button>
+      </div>
+
+      <div class="scene-dots" role="tablist" aria-label="Scene Indicator">
+        <button type="button" class="scene-dot active" data-time="0" title="Scene 1: The World of Commerce"></button>
+        <button type="button" class="scene-dot" data-time="3.3" title="Scene 2: The Products"></button>
+        <button type="button" class="scene-dot" data-time="6.3" title="Scene 3: The Customers"></button>
+        <button type="button" class="scene-dot" data-time="9.3" title="Scene 4: The Data"></button>
+        <button type="button" class="scene-dot" data-time="12.6" title="Scene 5: Project Reveal"></button>
+      </div>
+
+      <div class="controls-right">
+        <span class="scene-label-text" id="sceneLabel">01 / Commerce</span>
+        <button type="button" class="ctrl-btn" id="skipBtn">Skip to Reveal →</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite">Link your Tableau Public dashboard URL to this button</div>
+
+  <!-- Export & Tableau Guide Modal -->
+  <div id="guideModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modalTitle">Export &amp; Tableau Guide</h2>
+          <p style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.25rem;">
+            Quick-reference instructions for video export and Tableau Public embedding.
+          </p>
+        </div>
+        <button type="button" class="modal-close" id="guideClose" aria-label="Close modal">×</button>
+      </div>
+
+      <div class="guide-section">
+        <h3>1. Export as 16:9 MP4 Video</h3>
+        <ol>
+          <li>Open this HTML file in Chrome or Edge at a <strong>1920 × 1080</strong> viewport (use Fullscreen <span class="kbd">F11</span> or DevTools device mode).</li>
+          <li>Start recording in <strong>OBS Studio</strong>, <strong>QuickTime</strong>, or <strong>Windows Game Bar</strong> at 1080p / 60fps.</li>
+          <li>Press <span class="kbd">R</span> to replay the full 16.5-second sequence cleanly while keeping your mouse off the bottom control bar.</li>
+          <li>Export as <strong>H.264 MP4</strong> (high bitrate, no audio track needed).</li>
+        </ol>
+      </div>
+
+      <div class="guide-section">
+        <h3>2. Embed in Tableau Public</h3>
+        <ol>
+          <li>Host this single HTML file on <strong>GitHub Pages</strong>, <strong>Netlify</strong>, or <strong>Vercel</strong> (HTTPS URL).</li>
+          <li>In Tableau Desktop / Public, drag a <strong>Web Page</strong> object onto your landing dashboard sized to 16:9.</li>
+          <li>Paste your hosted URL as the target link and set dashboard padding to <code>0</code> for a seamless edge-to-edge hero.</li>
+          <li>Optionally wire the <em>Explore the Insights ↗</em> button to your main dashboard URL by editing <code>DASHBOARD_URL</code> in the script.</li>
+        </ol>
+      </div>
+
+      <div class="guide-section">
+        <h3>Keyboard Shortcuts</h3>
+        <p>
+          <span class="kbd">Space</span> Play / Pause &nbsp;&nbsp;
+          <span class="kbd">R</span> Replay Sequence &nbsp;&nbsp;
+          <span class="kbd">Esc</span> Close Guide
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONFIGURATION
+       Update DASHBOARD_URL to link the final CTA directly to Tableau Public.
+       ===================================================================== */
+    const DASHBOARD_URL = ''; // e.g. 'https://public.tableau.com/app/profile/...'
+
+    const TOTAL_DURATION = 16.5;
+    const SCENE_NAMES = [
+      '01 / Commerce',
+      '02 / Products',
+      '03 / Customers',
+      '04 / The Data',
+      '05 / Project Reveal'
+    ];
+
+    /* =====================================================================
+       DOM REFERENCES
+       ===================================================================== */
+    const scenes = [
+      document.getElementById('scene1'),
+      document.getElementById('scene2'),
+      document.getElementById('scene3'),
+      document.getElementById('scene4'),
+      document.getElementById('scene5')
+    ];
+    const progressFill = document.getElementById('progressFill');
+    const progressTrack = document.getElementById('progressTrack');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playPauseIcon = document.getElementById('playPauseIcon');
+    const playPauseText = document.getElementById('playPauseText');
+    const replayBtn = document.getElementById('replayBtn');
+    const skipBtn = document.getElementById('skipBtn');
+    const sceneLabel = document.getElementById('sceneLabel');
+    const sceneDots = Array.from(document.querySelectorAll('.scene-dot'));
+    const exploreBtn = document.getElementById('exploreBtn');
+    const toast = document.getElementById('toast');
+
+    const guideToggle = document.getElementById('guideToggle');
+    const guideModal = document.getElementById('guideModal');
+    const guideClose = document.getElementById('guideClose');
+
+    /* =====================================================================
+       1. CANVAS: SUBTLE AMBIENT PARTICLES
+       ===================================================================== */
+    const ambientCanvas = document.getElementById('ambientParticlesCanvas');
+    const ambientCtx = ambientCanvas.getContext('2d');
+    let ambientParticles = [];
+
+    function resizeCanvas(canvas) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h };
+    }
+
+    function initAmbientParticles() {
+      const { w, h } = resizeCanvas(ambientCanvas);
+      ambientParticles = Array.from({ length: 46 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.4 + 0.4,
+        vx: (Math.random() - 0.5) * 0.16,
+        vy: -Math.random() * 0.22 - 0.05,
+        a: Math.random() * 0.45 + 0.12,
+        isTeal: Math.random() > 0.55
+      }));
+    }
+
+    function renderAmbientParticles() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ambientCtx.clearRect(0, 0, w, h);
+
+      for (const p of ambientParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) {
+          p.y = h + 10;
+          p.x = Math.random() * w;
+        }
+        if (p.x < -10) p.x = w + 10;
+        if (p.x > w + 10) p.x = -10;
+
+        ambientCtx.beginPath();
+        ambientCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ambientCtx.fillStyle = p.isTeal
+          ? `rgba(77, 182, 172, ${p.a})`
+          : `rgba(244, 246, 248, ${p.a * 0.7})`;
+        ambientCtx.fill();
+      }
+    }
+
+    /* =====================================================================
+       2. CANVAS: SCENE 4 — TRANSACTION STREAMS & DATA NODES
+       Strictly stylized tokens (no fake business KPIs)
+       ===================================================================== */
+    const dataCanvas = document.getElementById('dataCanvas');
+    const dataCtx = dataCanvas.getContext('2d');
+    const DATA_TOKENS = [
+      '2009-12', '2010-04', '2010-11', '2011-02', '2011-09',
+      '85123A', '71053', '84029G', '22423', '47566', 'QTY', 'INV'
+    ];
+    let dataNodes = [];
+    let dataStreams = [];
+
+    function initDataCanvas() {
+      const { w, h } = resizeCanvas(dataCanvas);
+      dataNodes = Array.from({ length: 58 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 2 + 1.1,
+        label: Math.random() > 0.72
+          ? DATA_TOKENS[Math.floor(Math.random() * DATA_TOKENS.length)]
+          : null
+      }));
+
+      dataStreams = Array.from({ length: 14 }, () => ({
+        y: Math.random() * h,
+        x: Math.random() * w,
+        len: Math.random() * 180 + 90,
+        speed: Math.random() * 1.4 + 0.6,
+        alpha: Math.random() * 0.25 + 0.08
+      }));
+    }
+
+    function renderDataCanvas() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      dataCtx.clearRect(0, 0, w, h);
+
+      // Horizontal transaction stream lines
+      for (const s of dataStreams) {
+        s.x += s.speed;
+        if (s.x > w + s.len) {
+          s.x = -s.len;
+          s.y = Math.random() * h;
+        }
+        const grad = dataCtx.createLinearGradient(s.x - s.len, s.y, s.x, s.y);
+        grad.addColorStop(0, 'rgba(77, 182, 172, 0)');
+        grad.addColorStop(1, `rgba(77, 182, 172, ${s.alpha})`);
+        dataCtx.strokeStyle = grad;
+        dataCtx.lineWidth = 1;
+        dataCtx.beginPath();
+        dataCtx.moveTo(s.x - s.len, s.y);
+        dataCtx.lineTo(s.x, s.y);
+        dataCtx.stroke();
+      }
+
+      // Connected data nodes
+      for (let i = 0; i < dataNodes.length; i++) {
+        const n = dataNodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+
+        for (let j = i + 1; j < dataNodes.length; j++) {
+          const m = dataNodes[j];
+          const dx = n.x - m.x;
+          const dy = n.y - m.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 145) {
+            const alpha = (1 - dist / 145) * 0.22;
+            dataCtx.strokeStyle = `rgba(77, 182, 172, ${alpha})`;
+            dataCtx.lineWidth = 0.8;
+            dataCtx.beginPath();
+            dataCtx.moveTo(n.x, n.y);
+            dataCtx.lineTo(m.x, m.y);
+            dataCtx.stroke();
+          }
+        }
+
+        dataCtx.beginPath();
+        dataCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        dataCtx.fillStyle = n.label ? '#4db6ac' : 'rgba(244, 246, 248, 0.55)';
+        dataCtx.fill();
+
+        if (n.label) {
+          dataCtx.font = '400 10px Inter, sans-serif';
+          dataCtx.fillStyle = 'rgba(168, 179, 194, 0.42)';
+          dataCtx.fillText(n.label, n.x + 8, n.y + 3);
+        }
+      }
+    }
+
+    /* =====================================================================
+       3. CANVAS: SCENE 5 — ABSTRACT GLOBAL COMMERCE NETWORK
+       Curved glowing teal trade arcs between latitude/longitude nodes
+       ===================================================================== */
+    const globeCanvas = document.getElementById('globeCanvas');
+    const globeCtx = globeCanvas.getContext('2d');
+    let globeTick = 0;
+
+    // Abstract hub positions (normalized 0–1) evoking global trade routes
+    const HUBS = [
+      { x: 0.22, y: 0.36 }, // North America East
+      { x: 0.14, y: 0.44 }, // North America West
+      { x: 0.31, y: 0.66 }, // South America
+      { x: 0.48, y: 0.31 }, // UK / Europe (Online Retail II core)
+      { x: 0.55, y: 0.34 }, // Central Europe
+      { x: 0.53, y: 0.53 }, // Africa / Middle East
+      { x: 0.69, y: 0.44 }, // South Asia
+      { x: 0.80, y: 0.39 }, // East Asia
+      { x: 0.85, y: 0.70 }  // Oceania
+    ];
+
+    const ARCS = [
+      [3, 0], [3, 1], [3, 2], [3, 4], [3, 5],
+      [3, 6], [3, 7], [4, 6], [6, 8], [7, 8], [0, 7]
+    ];
+
+    function initGlobeCanvas() {
+      resizeCanvas(globeCanvas);
+    }
+
+    function renderGlobeCanvas() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      globeCtx.clearRect(0, 0, w, h);
+      globeTick += 0.0045;
+
+      // Subtle radial coordinate grid rings
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const maxR = Math.min(w, h) * 0.46;
+
+      globeCtx.save();
+      globeCtx.strokeStyle = 'rgba(77, 182, 172, 0.055)';
+      globeCtx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) {
+        globeCtx.beginPath();
+        globeCtx.ellipse(cx, cy, maxR * (i / 3) * 1.35, maxR * (i / 3), 0, 0, Math.PI * 2);
+        globeCtx.stroke();
+      }
+      globeCtx.restore();
+
+      // Draw curved glowing trade arcs
+      ARCS.forEach(([aIdx, bIdx], idx) => {
+        const a = HUBS[aIdx];
+        const b = HUBS[bIdx];
+        const x1 = a.x * w, y1 = a.y * h;
+        const x2 = b.x * w, y2 = b.y * h;
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2 - Math.hypot(x2 - x1, y2 - y1) * 0.22;
+
+        // Base arc hairline
+        globeCtx.beginPath();
+        globeCtx.moveTo(x1, y1);
+        globeCtx.quadraticCurveTo(mx, my, x2, y2);
+        globeCtx.strokeStyle = 'rgba(77, 182, 172, 0.16)';
+        globeCtx.lineWidth = 1;
+        globeCtx.stroke();
+
+        // Moving luminous pulse along arc
+        const t = (globeTick + idx * 0.19) % 1;
+        const inv = 1 - t;
+        const px = inv * inv * x1 + 2 * inv * t * mx + t * t * x2;
+        const py = inv * inv * y1 + 2 * inv * t * my + t * t * y2;
+
+        const glow = globeCtx.createRadialGradient(px, py, 0, px, py, 10);
+        glow.addColorStop(0, 'rgba(77, 182, 172, 0.95)');
+        glow.addColorStop(1, 'rgba(77, 182, 172, 0)');
+        globeCtx.fillStyle = glow;
+        globeCtx.beginPath();
+        globeCtx.arc(px, py, 10, 0, Math.PI * 2);
+        globeCtx.fill();
+      });
+
+      // Draw hub nodes
+      HUBS.forEach((hub, i) => {
+        const hx = hub.x * w;
+        const hy = hub.y * h;
+        const isPrimary = i === 3;
+        globeCtx.beginPath();
+        globeCtx.arc(hx, hy, isPrimary ? 4 : 2.2, 0, Math.PI * 2);
+        globeCtx.fillStyle = isPrimary ? '#4db6ac' : 'rgba(244, 246, 248, 0.55)';
+        globeCtx.fill();
+
+        if (isPrimary) {
+          const pulseR = 10 + Math.sin(globeTick * 12) * 5;
+          globeCtx.beginPath();
+          globeCtx.arc(hx, hy, pulseR, 0, Math.PI * 2);
+          globeCtx.strokeStyle = 'rgba(77, 182, 172, 0.35)';
+          globeCtx.lineWidth = 1;
+          globeCtx.stroke();
+        }
+      });
+    }
+
+    /* Unified Render Loop */
+    function animateCanvases() {
+      renderAmbientParticles();
+      renderDataCanvas();
+      renderGlobeCanvas();
+      requestAnimationFrame(animateCanvases);
+    }
+
+    /* =====================================================================
+       4. SUBTLE MOUSE PARALLAX
+       ===================================================================== */
+    const parallaxLayers = document.querySelectorAll('.bg-parallax');
+    window.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * -18;
+      const y = (e.clientY / window.innerHeight - 0.5) * -12;
+      gsap.to(parallaxLayers, {
+        x,
+        y,
+        duration: 1.4,
+        ease: 'power2.out',
+        overwrite: 'auto'
+      });
+    });
+
+    /* =====================================================================
+       5. GSAP MASTER CINEMATIC TIMELINE (~16.5s)
+       ===================================================================== */
+    let tl;
+
+    function updateUIForTime(time) {
+      const pct = Math.min(100, Math.max(0, (time / TOTAL_DURATION) * 100));
+      progressFill.style.width = pct + '%';
+
+      let activeIdx = 0;
+      if (time >= 12.4) activeIdx = 4;
+      else if (time >= 9.1) activeIdx = 3;
+      else if (time >= 6.1) activeIdx = 2;
+      else if (time >= 3.1) activeIdx = 1;
+
+      sceneLabel.textContent = SCENE_NAMES[activeIdx];
+      sceneDots.forEach((dot, i) => dot.classList.toggle('active', i === activeIdx));
+      scenes.forEach((s, i) => s.classList.toggle('active', i === activeIdx));
+    }
+
+    function buildTimeline() {
+      if (tl) tl.kill();
+
+      tl = gsap.timeline({
+        onUpdate: () => updateUIForTime(tl.time()),
+        onComplete: () => {
+          playPauseIcon.textContent = '↺';
+          playPauseText.textContent = 'Replay';
+        }
+      });
+
+      // Reset initial states
+      gsap.set('.scene', { opacity: 0 });
+      gsap.set('.line-inner', { yPercent: 110, opacity: 0 });
+      gsap.set(['#s1-eyebrow', '#s5-eyebrow', '#s5-subtitle', '#s5-meta', '#s5-cta'], {
+        y: 22,
+        opacity: 0
+      });
+      gsap.set(['#img1', '#img2', '#img3'], { scale: 1.02 });
+
+      // ---------------- SCENE 1: THE WORLD OF COMMERCE (0s – 3.5s) ----------------
+      tl.to('#scene1', { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0)
+        .to('#img1', { scale: 1.11, duration: 4.2, ease: 'none' }, 0)
+        .to('#s1-eyebrow', { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }, 0.35)
+        .to('#s1-line1', { yPercent: 0, opacity: 1, duration: 1.05, ease: 'power3.out' }, 0.55)
+        .to('#s1-line2', { yPercent: 0, opacity: 1, duration: 1.05, ease: 'power3.out' }, 0.85)
+        .to('#scene1', { opacity: 0, duration: 0.9, ease: 'power2.inOut' }, 3.1);
+
+      // ---------------- SCENE 2: THE PRODUCTS (3.2s – 6.5s) ----------------
+      tl.to('#scene2', { opacity: 1, duration: 0.95, ease: 'power2.out' }, 3.15)
+        .to('#img2', { scale: 1.12, duration: 4.1, ease: 'none' }, 3.15)
+        .to('#s2-line1', { yPercent: 0, opacity: 1, duration: 1.0, ease: 'power3.out' }, 3.55)
+        .to('#s2-line2', { yPercent: 0, opacity: 1, duration: 1.0, ease: 'power3.out' }, 3.9)
+        .to('#scene2', { opacity: 0, duration: 0.9, ease: 'power2.inOut' }, 6.1);
+
+      // ---------------- SCENE 3: THE CUSTOMERS (6.2s – 9.5s) ----------------
+      tl.to('#scene3', { opacity: 1, duration: 0.95, ease: 'power2.out' }, 6.15)
+        .to('#img3', { scale: 1.11, duration: 4.1, ease: 'none' }, 6.15)
+        .to('#s3-line1', { yPercent: 0, opacity: 1, duration: 1.05, ease: 'power3.out' }, 6.55)
+        .to('#s3-line2', { yPercent: 0, opacity: 1, duration: 1.05, ease: 'power3.out' }, 6.95)
+        .to('#scene3', { opacity: 0, duration: 0.95, ease: 'power2.inOut' }, 9.1);
+
+      // ---------------- SCENE 4: THE DATA (9.2s – 12.8s) ----------------
+      tl.to('#scene4', { opacity: 1, duration: 1.0, ease: 'power2.out' }, 9.15)
+        .to('#s4-line1', { yPercent: 0, opacity: 1, duration: 1.0, ease: 'power3.out' }, 9.6)
+        .to('#s4-line2', { yPercent: 0, opacity: 1, duration: 1.0, ease: 'power3.out' }, 9.95)
+        .to('#scene4', { opacity: 0, duration: 0.95, ease: 'power2.inOut' }, 12.4);
+
+      // ---------------- SCENE 5: PROJECT REVEAL (12.5s – 16.5s) ----------------
+      tl.to('#scene5', { opacity: 1, duration: 1.2, ease: 'power2.out' }, 12.45)
+        .to('#s5-eyebrow', { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }, 12.95)
+        .to('#s5-title1', { yPercent: 0, opacity: 1, duration: 1.1, ease: 'power3.out' }, 13.15)
+        .to('#s5-title2', { yPercent: 0, opacity: 1, duration: 1.1, ease: 'power3.out' }, 13.4)
+        .to('#s5-subtitle', { y: 0, opacity: 1, duration: 0.95, ease: 'power3.out' }, 14.0)
+        .to('#s5-meta', { y: 0, opacity: 1, duration: 0.85, ease: 'power3.out' }, 14.35)
+        .to('#s5-cta', { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }, 14.75)
+        .to({}, { duration: 0.85 }); // Hold cleanly at 16.5s
+    }
+
+    /* =====================================================================
+       6. PLAYBACK CONTROLS & INTERACTIONS
+       ===================================================================== */
+    function togglePlayPause() {
+      if (tl.progress() >= 0.999) {
+        replaySequence();
+        return;
+      }
+      if (tl.paused()) {
+        tl.play();
+        playPauseIcon.textContent = '❚❚';
+        playPauseText.textContent = 'Pause';
+      } else {
+        tl.pause();
+        playPauseIcon.textContent = '▶';
+        playPauseText.textContent = 'Play';
+      }
+    }
+
+    function replaySequence() {
+      playPauseIcon.textContent = '❚❚';
+      playPauseText.textContent = 'Pause';
+      tl.restart(true);
+    }
+
+    playPauseBtn.addEventListener('click', togglePlayPause);
+    replayBtn.addEventListener('click', replaySequence);
+
+    skipBtn.addEventListener('click', () => {
+      tl.seek(15.6);
+      tl.pause();
+      updateUIForTime(16.5);
+      playPauseIcon.textContent = '↺';
+      playPauseText.textContent = 'Replay';
+    });
+
+    sceneDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const target = parseFloat(dot.dataset.time);
+        tl.seek(target);
+        if (tl.paused()) {
+          tl.play();
+          playPauseIcon.textContent = '❚❚';
+          playPauseText.textContent = 'Pause';
+        }
+      });
+    });
+
+    progressTrack.addEventListener('click', (e) => {
+      const rect = progressTrack.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      tl.seek(ratio * TOTAL_DURATION);
+    });
+
+    exploreBtn.addEventListener('click', () => {
+      if (DASHBOARD_URL) {
+        window.open(DASHBOARD_URL, '_blank', 'noopener,noreferrer');
+      } else {
+        toast.classList.add('show');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+      }
+    });
+
+    /* Modal Toggle */
+    function openGuide() {
+      guideModal.classList.add('open');
+    }
+    function closeGuide() {
+      guideModal.classList.remove('open');
+    }
+    guideToggle.addEventListener('click', openGuide);
+    guideClose.addEventListener('click', closeGuide);
+    guideModal.addEventListener('click', (e) => {
+      if (e.target === guideModal) closeGuide();
+    });
+
+    /* Keyboard Shortcuts: Space = Play/Pause, R = Replay, Esc = Close Guide */
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' && guideModal.classList.contains('open')) {
+        closeGuide();
+        return;
+      }
+      if (guideModal.classList.contains('open')) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlayPause();
+      } else if (e.key === 'r' || e.key === 'R') {
+        replaySequence();
+      }
+    });
+
+    /* Resize Handling */
+    window.addEventListener('resize', () => {
+      initAmbientParticles();
+      initDataCanvas();
+      initGlobeCanvas();
+    });
+
+    /* Initialize on Load */
+    window.onload = function () {
+      initAmbientParticles();
+      initDataCanvas();
+      initGlobeCanvas();
+      animateCanvases();
+      buildTimeline();
+    };
+  </script>
+</body>
+</html>
